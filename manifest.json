@@ -1,0 +1,15 @@
+{
+  "name": "Latihan TBS 500 Soal",
+  "short_name": "TBS Latihan",
+  "description": "Aplikasi latihan Tes Bakat Skolastik 500 soal — offline, gratis",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e40af",
+  "theme_color": "#1e40af",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

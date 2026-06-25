@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1e40af">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TBS Latihan">
+<title>Latihan TBS 500 Soal</title>
+<link rel="manifest" href="manifest.json">
+<script src="soal.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #1e40af; --blue2: #2563eb; --blue3: #3b82f6;
+  --green: #16a34a; --green2: #15803d;
+  --red: #dc2626; --red2: #b91c1c;
+  --yellow: #ca8a04; --gray: #6b7280;
+  --bg: #f0f4ff; --card: #ffffff;
+  --text: #1e293b; --muted: #64748b;
+  --border: #e2e8f0; --radius: 12px;
+}
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── TOP BAR ── */
+.topbar { background: var(--blue); color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.topbar-back { background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; }
+.topbar-title { font-weight: 700; font-size: 16px; flex: 1; }
+.topbar-info { font-size: 12px; opacity: 0.85; }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── HOME ── */
+.home-hero { background: linear-gradient(135deg, var(--blue) 0%, #312e81 100%); color: white; padding: 40px 20px 32px; text-align: center; }
+.home-hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.home-hero p { opacity: 0.85; font-size: 14px; }
+.badge-row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; }
+
+.home-body { padding: 20px 16px; max-width: 480px; margin: 0 auto; }
+.section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.mode-card { background: var(--card); border-radius: var(--radius); padding: 18px 14px; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; text-align: center; }
+.mode-card:hover, .mode-card:active { border-color: var(--blue3); background: #eff6ff; transform: translateY(-1px); }
+.mode-card .icon { font-size: 32px; margin-bottom: 8px; }
+.mode-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.mode-card p { font-size: 11px; color: var(--muted); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.stat-box { background: var(--card); border-radius: 10px; padding: 14px 8px; text-align: center; border: 1px solid var(--border); }
+.stat-box .num { font-size: 22px; font-weight: 800; color: var(--blue); }
+.stat-box .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--blue2); }
+.btn-danger { background: var(--red); color: white; }
+.btn-outline { background: white; color: var(--blue); border: 2px solid var(--blue); }
+.btn + .btn { margin-top: 10px; }
+
+/* ── LATIHAN SETUP ── */
+.setup-body { padding: 20px 16px; max-width: 480px; margin: 0 auto; }
+.select-group { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 14px; overflow: hidden; }
+.select-group label { display: block; padding: 10px 14px 4px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.select-group select { display: block; width: 100%; padding: 8px 14px 12px; border: none; font-size: 15px; color: var(--text); background: transparent; appearance: none; outline: none; cursor: pointer; }
+.topik-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px; }
+.topik-btn { padding: 8px 4px; border: 2px solid var(--border); border-radius: 8px; background: white; font-size: 12px; cursor: pointer; text-align: center; transition: all 0.15s; }
+.topik-btn.sel { border-color: var(--blue); background: #eff6ff; color: var(--blue); font-weight: 700; }
+.jumlah-row { display: flex; gap: 8px; padding: 0 14px 12px; flex-wrap: wrap; }
+.jml-btn { flex: 1; min-width: 50px; padding: 8px 4px; border: 2px solid var(--border); border-radius: 8px; background: white; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.15s; }
+.jml-btn.sel { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
+
+/* ── SOAL SCREEN ── */
+.soal-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 16px; }
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+.progress-fill { height: 100%; background: var(--blue3); border-radius: 3px; transition: width 0.3s; }
+.soal-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.timer-badge { background: var(--blue); color: white; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.timer-badge.warn { background: var(--yellow); }
+.timer-badge.danger { background: var(--red); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.soal-body { padding: 16px; max-width: 560px; margin: 0 auto; }
+.soal-info { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+.soal-text { font-size: 15px; line-height: 1.7; background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; white-space: pre-wrap; }
+.opsi-list { display: flex; flex-direction: column; gap: 8px; }
+.opsi-btn { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--card); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; text-align: left; width: 100%; font-size: 14px; line-height: 1.5; }
+.opsi-btn .ltr { font-weight: 800; color: var(--blue); min-width: 22px; font-size: 15px; }
+.opsi-btn:hover { border-color: var(--blue3); background: #eff6ff; }
+.opsi-btn.selected { border-color: var(--blue); background: #dbeafe; }
+.opsi-btn.correct { border-color: var(--green); background: #dcfce7; }
+.opsi-btn.wrong { border-color: var(--red); background: #fee2e2; }
+.opsi-btn.reveal-correct { border-color: var(--green); background: #dcfce7; }
+.opsi-btn:disabled { cursor: default; }
+
+.pembahasan-box { margin-top: 14px; padding: 14px; background: #fefce8; border: 1px solid #fde68a; border-radius: 10px; font-size: 13px; line-height: 1.6; display: none; }
+.pembahasan-box.show { display: block; }
+.pembahasan-box strong { color: var(--yellow); }
+
+.nav-row { display: flex; gap: 10px; margin-top: 16px; }
+.nav-row .btn { flex: 1; padding: 13px; font-size: 14px; }
+
+/* ── HASIL ── */
+.hasil-body { padding: 20px 16px; max-width: 480px; margin: 0 auto; text-align: center; }
+.skor-circle { width: 140px; height: 140px; border-radius: 50%; background: var(--blue); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(30,64,175,0.3); }
+.skor-circle .num { font-size: 42px; font-weight: 900; line-height: 1; }
+.skor-circle .lbl { font-size: 13px; opacity: 0.85; }
+.kategori-badge { display: inline-block; padding: 8px 24px; border-radius: 20px; font-size: 15px; font-weight: 700; margin-bottom: 20px; }
+.cat-sangat-baik { background: #dcfce7; color: var(--green2); }
+.cat-baik { background: #dbeafe; color: var(--blue); }
+.cat-cukup { background: #fefce8; color: var(--yellow); }
+.cat-kurang { background: #ffedd5; color: #c2410c; }
+.cat-bimbingan { background: #fee2e2; color: var(--red2); }
+
+.rincian-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.rincian-box { background: var(--card); border-radius: 10px; padding: 12px 8px; border: 1px solid var(--border); }
+.rincian-box .num { font-size: 20px; font-weight: 800; }
+.rincian-box .lbl { font-size: 10px; color: var(--muted); }
+.rincian-box.benar .num { color: var(--green); }
+.rincian-box.salah .num { color: var(--red); }
+
+.subtes-hasil { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; text-align: left; }
+.subtes-row { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); gap: 10px; }
+.subtes-row:last-child { border-bottom: none; }
+.subtes-row .name { flex: 1; font-size: 13px; font-weight: 600; }
+.subtes-row .score { font-weight: 800; font-size: 14px; }
+.subtes-bar { flex: 2; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.subtes-bar-fill { height: 100%; border-radius: 4px; background: var(--blue3); }
+
+/* ── REVIEW ── */
+.review-body { padding: 12px 16px; max-width: 560px; margin: 0 auto; }
+.review-item { background: var(--card); border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; overflow: hidden; }
+.review-item.benar { border-left: 4px solid var(--green); }
+.review-item.salah { border-left: 4px solid var(--red); }
+.review-hdr { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; }
+.review-hdr .no { font-weight: 800; font-size: 14px; min-width: 28px; }
+.review-hdr .soal-prev { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-hdr .status { font-size: 18px; }
+.review-detail { padding: 0 12px 12px; font-size: 13px; display: none; }
+.review-detail.open { display: block; }
+.review-detail .soal-full { line-height: 1.6; margin-bottom: 8px; white-space: pre-wrap; }
+.ans-line { padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
+.ans-line.benar { background: #dcfce7; color: var(--green2); }
+.ans-line.salah { background: #fee2e2; color: var(--red2); }
+.ans-line.correct { background: #dcfce7; color: var(--green2); }
+.pemb-review { margin-top: 6px; padding: 8px; background: #fefce8; border-radius: 6px; font-size: 12px; line-height: 1.5; }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.show { display: flex; }
+.modal { background: white; border-radius: 16px; padding: 24px; max-width: 320px; width: 100%; text-align: center; }
+.modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+.modal p { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+.modal-btns { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── NOMOR SOAL GRID ── */
+.nomor-scroll { padding: 12px 16px; }
+.nomor-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 480px; margin: 0 auto; }
+.nomor-btn { aspect-ratio: 1; border: none; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.1s; background: #e2e8f0; color: var(--muted); }
+.nomor-btn.current { background: var(--blue); color: white; }
+.nomor-btn.answered { background: #93c5fd; color: var(--blue); }
+.nomor-btn.benar { background: #86efac; color: var(--green2); }
+.nomor-btn.salah { background: #fca5a5; color: var(--red2); }
+
+.legend { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+@media (max-width: 360px) {
+  .home-hero h1 { font-size: 21px; }
+  .mode-cards { grid-template-columns: 1fr; }
+  .nomor-grid { grid-template-columns: repeat(8, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: HOME
+════════════════════════════════════════════ -->
+<div id="s-home" class="screen active">
+  <div class="home-hero">
+    <div style="font-size:48px;margin-bottom:10px">📚</div>
+    <h1>Latihan TBS</h1>
+    <p>1000 Soal Pilihan Ganda + Kunci Jawaban</p>
+    <div class="badge-row">
+      <span class="badge">📖 Verbal 295</span>
+      <span class="badge">🔢 Kuantitatif 355</span>
+      <span class="badge">🧠 Penalaran 350</span>
+    </div>
+  </div>
+  <div class="home-body">
+    <div class="section-label">Mulai Latihan</div>
+    <div class="mode-cards">
+      <div class="mode-card" onclick="goLatihan()">
+        <div class="icon">✏️</div>
+        <h3>Mode Latihan</h3>
+        <p>Pilih topik & jumlah soal. Ada pembahasan tiap soal.</p>
+      </div>
+      <div class="mode-card" onclick="goSimulasi()">
+        <div class="icon">⏱️</div>
+        <h3>Simulasi TBS</h3>
+        <p>500 soal dengan timer. Mirip tes sesungguhnya.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Statistik Sesi Ini</div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="num" id="stat-selesai">0</div>
+        <div class="lbl">Sesi Selesai</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-benar">0</div>
+        <div class="lbl">Jawaban Benar</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-skor">—</div>
+        <div class="lbl">Skor Terbaik</div>
+      </div>
+    </div>
+
+    <div class="section-label">Tentang Soal</div>
+    <div style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:14px;font-size:13px;line-height:1.7;color:var(--muted)">
+      <b style="color:var(--text)">Bagian I — Kemampuan Verbal (1–295)</b><br>
+      Sinonim (90), Antonim (88), Analogi (77), Pemahaman Bacaan (40)<br><br>
+      <b style="color:var(--text)">Bagian II — Kemampuan Kuantitatif (296–650)</b><br>
+      Deret Angka (105), Aritmetika (100), Aljabar (80), Geometri (70)<br><br>
+      <b style="color:var(--text)">Bagian III — Penalaran / Logika (651–1000)</b><br>
+      Silogisme (110), Penalaran Analitis (125), Penalaran Logis (115)
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: SETUP LATIHAN
+════════════════════════════════════════════ -->
+<div id="s-setup" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">← Kembali</button>
+    <span class="topbar-title">Atur Latihan</span>
+  </div>
+  <div class="setup-body">
+    <div class="select-group">
+      <label>Subtes</label>
+      <select id="sel-subtes" onchange="updateTopikOptions()">
+        <option value="semua">Semua Subtes</option>
+        <option value="Verbal">Verbal</option>
+        <option value="Kuantitatif">Kuantitatif</option>
+        <option value="Penalaran">Penalaran</option>
+      </select>
+    </div>
+
+    <div class="select-group" id="topik-container">
+      <label>Topik</label>
+      <div class="topik-grid" id="topik-grid"></div>
+    </div>
+
+    <div class="select-group">
+      <label>Jumlah Soal</label>
+      <div class="jumlah-row" id="jml-row">
+        <button class="jml-btn sel" onclick="selectJml(this,10)">10</button>
+        <button class="jml-btn" onclick="selectJml(this,25)">25</button>
+        <button class="jml-btn" onclick="selectJml(this,50)">50</button>
+        <button class="jml-btn" onclick="selectJml(this,100)">100</button>
+        <button class="jml-btn" onclick="selectJml(this,0)">Semua</button>
+      </div>
+    </div>
+
+    <div class="select-group">
+      <label>Timer per Soal (opsional)</label>
+      <select id="sel-timer">
+        <option value="0">Tanpa Timer</option>
+        <option value="30">30 detik</option>
+        <option value="60">1 menit</option>
+        <option value="90">1,5 menit</option>
+        <option value="120">2 menit</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" onclick="mulaiLatihan()" style="margin-top:16px">🚀 Mulai Latihan</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: SOAL
+════════════════════════════════════════════ -->
+<div id="s-soal" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showPauseModal()">✕</button>
+    <span class="topbar-title" id="soal-mode-label">Latihan</span>
+    <span class="topbar-info" id="topbar-info"></span>
+  </div>
+  <div class="soal-header">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="soal-meta">
+      <span id="soal-counter">1 / 50</span>
+      <span class="timer-badge" id="timer-badge" style="display:none">00:00</span>
+    </div>
+  </div>
+  <div class="soal-body">
+    <div class="soal-info" id="soal-info-tag"></div>
+    <div class="soal-text" id="soal-text"></div>
+    <div class="opsi-list" id="opsi-list"></div>
+    <div class="pembahasan-box" id="pembahasan-box">
+      <strong>💡 Pembahasan:</strong> <span id="pembahasan-text"></span>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevSoal()" style="display:none">← Prev</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextSoal()">Lewati →</button>
+    </div>
+  </div>
+  <!-- Nomor soal (simulasi) -->
+  <div id="nomor-section" style="display:none">
+    <div class="nomor-scroll">
+      <div class="nomor-grid" id="nomor-grid"></div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#93c5fd"></span>Sudah dijawab</span>
+        <span><span class="legend-dot" style="background:#e2e8f0"></span>Belum dijawab</span>
+        <span><span class="legend-dot" style="background:var(--blue)"></span>Soal ini</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: HASIL
+════════════════════════════════════════════ -->
+<div id="s-hasil" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">🏠</button>
+    <span class="topbar-title">Hasil Latihan</span>
+  </div>
+  <div class="hasil-body">
+    <div class="skor-circle">
+      <span class="num" id="h-skor">0</span>
+      <span class="lbl">dari 1000</span>
+    </div>
+    <div class="kategori-badge" id="h-kategori">—</div>
+
+    <div class="rincian-grid">
+      <div class="rincian-box benar">
+        <div class="num" id="h-benar">0</div>
+        <div class="lbl">✅ Benar</div>
+      </div>
+      <div class="rincian-box salah">
+        <div class="num" id="h-salah">0</div>
+        <div class="lbl">❌ Salah</div>
+      </div>
+      <div class="rincian-box">
+        <div class="num" id="h-skip">0</div>
+        <div class="lbl">⬜ Dilewati</div>
+      </div>
+    </div>
+
+    <div class="section-label" style="text-align:left;margin-bottom:10px">Skor per Subtes</div>
+    <div class="subtes-hasil" id="subtes-hasil"></div>
+
+    <button class="btn btn-outline" onclick="showReview()" style="margin-bottom:10px">📋 Review Semua Jawaban</button>
+    <button class="btn btn-primary" onclick="ulangLatihan()">🔄 Latihan Lagi</button>
+    <button class="btn" onclick="goHome()" style="background:#f1f5f9;color:var(--text);margin-top:10px">🏠 Kembali ke Beranda</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SCREEN: REVIEW
+════════════════════════════════════════════ -->
+<div id="s-review" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showScreen('s-hasil')">← Hasil</button>
+    <span class="topbar-title">Review Jawaban</span>
+    <span class="topbar-info" id="review-filter-label"></span>
+  </div>
+  <div style="display:flex;gap:8px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border)">
+    <button onclick="filterReview('semua')" id="rf-semua" class="btn btn-primary" style="padding:7px;font-size:12px">Semua</button>
+    <button onclick="filterReview('salah')" id="rf-salah" class="btn btn-outline" style="padding:7px;font-size:12px">❌ Salah</button>
+    <button onclick="filterReview('benar')" id="rf-benar" class="btn btn-outline" style="padding:7px;font-size:12px">✅ Benar</button>
+    <button onclick="filterReview('skip')" id="rf-skip" class="btn btn-outline" style="padding:7px;font-size:12px">⬜ Skip</button>
+  </div>
+  <div class="review-body" id="review-body"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: PAUSE
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-pause">
+  <div class="modal">
+    <h3>⏸ Keluar Latihan?</h3>
+    <p>Progres latihan ini tidak akan tersimpan. Lanjutkan?</p>
+    <div class="modal-btns">
+      <button class="btn btn-danger" onclick="konfirmasiKeluar()">Ya, Keluar</button>
+      <button class="btn btn-outline" onclick="closeModal()">Lanjutkan Latihan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let state = {
+  mode: 'latihan',        // 'latihan' | 'simulasi'
+  soalList: [],           // array soal aktif
+  current: 0,
+  jawaban: {},            // {idx: 'A'|'B'|...|null}
+  timerPerSoal: 0,
+  totalTimer: 0,
+  timerInterval: null,
+  totalTimerInterval: null,
+  jumlahSoal: 10,
+  selectedTopik: 'semua',
+  selectedSubtes: 'semua',
+  sessionStats: { selesai:0, benar:0, bestSkor:null }
+};
+
+const TOPIK_BY_SUBTES = {
+  'Verbal': ['Sinonim','Antonim','Analogi','Pemahaman Bacaan'],
+  'Kuantitatif': ['Deret Angka','Aritmetika','Aljabar','Geometri'],
+  'Penalaran': ['Silogisme','Penalaran Analitis','Penalaran Logis']
+};
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  stopAllTimers();
+  updateHomeStats();
+  showScreen('s-home');
+}
+
+function goLatihan() {
+  state.mode = 'latihan';
+  updateTopikOptions();
+  showScreen('s-setup');
+}
+
+function goSimulasi() {
+  state.mode = 'simulasi';
+  state.soalList = [...BANK_SOAL];
+  state.jumlahSoal = 1000;
+  state.current = 0;
+  state.jawaban = {};
+  stopAllTimers();
+  document.getElementById('soal-mode-label').textContent = '⏱ Simulasi TBS';
+  document.getElementById('nomor-section').style.display = 'block';
+  startSimulasi();
+  showScreen('s-soal');
+  renderSoal();
+  buildNomorGrid();
+}
+
+// ════════════════════════════════════════════
+//  SETUP LATIHAN
+// ════════════════════════════════════════════
+function updateTopikOptions() {
+  const subtes = document.getElementById('sel-subtes').value;
+  state.selectedSubtes = subtes;
+  const grid = document.getElementById('topik-grid');
+  grid.innerHTML = '';
+
+  const topikList = subtes === 'semua'
+    ? ['semua', ...Object.values(TOPIK_BY_SUBTES).flat()]
+    : ['semua', ...(TOPIK_BY_SUBTES[subtes] || [])];
+
+  topikList.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'topik-btn' + (t === 'semua' ? ' sel' : '');
+    b.textContent = t === 'semua' ? '📚 Semua Topik' : t;
+    b.onclick = () => {
+      document.querySelectorAll('.topik-btn').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      state.selectedTopik = t;
+    };
+    grid.appendChild(b);
+  });
+  state.selectedTopik = 'semua';
+}
+
+let selectedJml = 10;
+function selectJml(btn, n) {
+  document.querySelectorAll('.jml-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  selectedJml = n;
+}
+
+function mulaiLatihan() {
+  let pool = [...BANK_SOAL];
+  if (state.selectedSubtes !== 'semua') {
+    pool = pool.filter(s => s.subtes === state.selectedSubtes);
+  }
+  if (state.selectedTopik !== 'semua') {
+    pool = pool.filter(s => s.topik === state.selectedTopik);
+  }
+  if (pool.length === 0) {
+    alert('Tidak ada soal untuk pilihan ini.'); return;
+  }
+  // Shuffle
+  pool.sort(() => Math.random() - 0.5);
+  const n = selectedJml === 0 ? pool.length : Math.min(selectedJml, pool.length);
+  state.soalList = pool.slice(0, n);
+  state.jumlahSoal = n;
+  state.current = 0;
+  state.jawaban = {};
+  state.timerPerSoal = parseInt(document.getElementById('sel-timer').value);
+
+  document.getElementById('soal-mode-label').textContent = '✏️ Latihan';
+  document.getElementById('nomor-section').style.display = 'none';
+  stopAllTimers();
+  showScreen('s-soal');
+  renderSoal();
+}
+
+// ════════════════════════════════════════════
+//  SOAL RENDERING
+// ════════════════════════════════════════════
+function renderSoal() {
+  const idx = state.current;
+  const soal = state.soalList[idx];
+  const total = state.soalList.length;
+  const answered = Object.keys(state.jawaban).length;
+
+  // Progress
+  document.getElementById('progress-fill').style.width = ((idx+1)/total*100) + '%';
+  document.getElementById('soal-counter').textContent = `${idx+1} / ${total}`;
+  document.getElementById('topbar-info').textContent = `${answered}/${total} dijawab`;
+
+  // Info tag
+  document.getElementById('soal-info-tag').textContent =
+    `No. ${soal.id} | ${soal.subtes} › ${soal.topik}`;
+
+  // Soal text
+  document.getElementById('soal-text').textContent = soal.soal;
+
+  // Opsi
+  const opsiList = document.getElementById('opsi-list');
+  opsiList.innerHTML = '';
+  const huruf = ['A','B','C','D','E'];
+  const userJawaban = state.jawaban[idx];
+  const isAnswered = userJawaban !== undefined;
+
+  soal.opsi.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opsi-btn';
+    btn.innerHTML = `<span class="ltr">${huruf[i]}</span><span>${opt}</span>`;
+
+    if (isAnswered) {
+      btn.disabled = true;
+      if (huruf[i] === soal.jawaban) btn.classList.add('reveal-correct');
+      if (huruf[i] === userJawaban && userJawaban !== soal.jawaban) btn.classList.add('wrong');
+      if (huruf[i] === userJawaban && userJawaban === soal.jawaban) btn.classList.add('correct');
+    } else {
+      btn.onclick = () => pilihJawaban(huruf[i]);
+    }
+    opsiList.appendChild(btn);
+  });
+
+  // Pembahasan (hanya mode latihan setelah jawab)
+  const pb = document.getElementById('pembahasan-box');
+  if (state.mode === 'latihan' && isAnswered) {
+    document.getElementById('pembahasan-text').textContent = soal.pembahasan;
+    pb.classList.add('show');
+  } else {
+    pb.classList.remove('show');
+  }
+
+  // Navigation
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  btnPrev.style.display = idx > 0 ? 'block' : 'none';
+
+  if (isAnswered && state.mode === 'latihan') {
+    if (idx === total - 1) {
+      btnNext.textContent = '📊 Lihat Hasil';
+      btnNext.onclick = selesaiLatihan;
+    } else {
+      btnNext.textContent = 'Lanjut →';
+      btnNext.onclick = nextSoal;
+    }
+  } else if (state.mode === 'simulasi') {
+    if (idx === total - 1) {
+      btnNext.textContent = '📊 Selesai';
+      btnNext.onclick = selesaiLatihan;
+    } else {
+      btnNext.textContent = 'Lewati →';
+      btnNext.onclick = nextSoal;
+    }
+  } else {
+    if (idx === total - 1) {
+      btnNext.textContent = '📊 Lihat Hasil';
+      btnNext.onclick = selesaiLatihan;
+    } else {
+      btnNext.textContent = 'Lewati →';
+      btnNext.onclick = nextSoal;
+    }
+  }
+
+  // Timer per soal (mode latihan)
+  if (state.timerPerSoal > 0 && state.mode === 'latihan' && !isAnswered) {
+    startTimerPerSoal(state.timerPerSoal);
+  } else if (state.mode !== 'simulasi') {
+    stopTimerPerSoal();
+  }
+
+  // Update nomor grid
+  if (state.mode === 'simulasi') updateNomorGrid();
+}
+
+function pilihJawaban(huruf) {
+  const idx = state.current;
+  const soal = state.soalList[idx];
+  state.jawaban[idx] = huruf;
+  stopTimerPerSoal();
+
+  // Re-render untuk tunjukkan hasil
+  const opsiList = document.getElementById('opsi-list');
+  const hurufArr = ['A','B','C','D','E'];
+  [...opsiList.children].forEach((btn, i) => {
+    btn.disabled = true;
+    btn.onclick = null;
+    if (hurufArr[i] === soal.jawaban) btn.classList.add(state.mode==='latihan'?'correct':'reveal-correct');
+    if (hurufArr[i] === huruf && huruf !== soal.jawaban) btn.classList.add('wrong');
+    if (hurufArr[i] === huruf && huruf === soal.jawaban) btn.classList.add('correct');
+  });
+
+  if (state.mode === 'latihan') {
+    document.getElementById('pembahasan-text').textContent = soal.pembahasan;
+    document.getElementById('pembahasan-box').classList.add('show');
+  }
+
+  // Update nav button
+  const btnNext = document.getElementById('btn-next');
+  const total = state.soalList.length;
+  if (idx === total - 1) {
+    btnNext.textContent = '📊 Lihat Hasil';
+    btnNext.onclick = selesaiLatihan;
+  } else {
+    btnNext.textContent = state.mode==='latihan' ? 'Lanjut →' : 'Lewati →';
+    btnNext.onclick = nextSoal;
+  }
+
+  if (state.mode === 'simulasi') updateNomorGrid();
+}
+
+function nextSoal() {
+  if (state.current < state.soalList.length - 1) {
+    state.current++;
+    renderSoal();
+    window.scrollTo(0,0);
+  }
+}
+
+function prevSoal() {
+  if (state.current > 0) {
+    state.current--;
+    renderSoal();
+    window.scrollTo(0,0);
+  }
+}
+
+// ════════════════════════════════════════════
+//  TIMERS
+// ════════════════════════════════════════════
+let timerPerSoalLeft = 0;
+
+function startTimerPerSoal(secs) {
+  stopTimerPerSoal();
+  timerPerSoalLeft = secs;
+  const badge = document.getElementById('timer-badge');
+  badge.style.display = 'inline-block';
+  badge.className = 'timer-badge';
+  updateTimerBadge(timerPerSoalLeft);
+
+  state.timerInterval = setInterval(() => {
+    timerPerSoalLeft--;
+    updateTimerBadge(timerPerSoalLeft);
+    if (timerPerSoalLeft <= 10) badge.className = 'timer-badge danger';
+    else if (timerPerSoalLeft <= 20) badge.className = 'timer-badge warn';
+    if (timerPerSoalLeft <= 0) {
+      stopTimerPerSoal();
+      // Auto skip
+      if (state.jawaban[state.current] === undefined) {
+        nextSoal();
+      }
+    }
+  }, 1000);
+}
+
+function stopTimerPerSoal() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = null;
+  const badge = document.getElementById('timer-badge');
+  if (state.mode !== 'simulasi') badge.style.display = 'none';
+}
+
+function updateTimerBadge(secs) {
+  const m = Math.floor(Math.abs(secs)/60).toString().padStart(2,'0');
+  const s = (Math.abs(secs)%60).toString().padStart(2,'0');
+  document.getElementById('timer-badge').textContent = `${m}:${s}`;
+}
+
+function startSimulasi() {
+  // 150 menit untuk 500 soal
+  let totalSecs = 180 * 60;
+  const badge = document.getElementById('timer-badge');
+  badge.style.display = 'inline-block';
+  badge.className = 'timer-badge';
+  updateTimerBadge(totalSecs);
+
+  state.totalTimerInterval = setInterval(() => {
+    totalSecs--;
+    updateTimerBadge(totalSecs);
+    if (totalSecs <= 300) badge.className = 'timer-badge danger';
+    else if (totalSecs <= 600) badge.className = 'timer-badge warn';
+    if (totalSecs <= 0) {
+      stopAllTimers();
+      selesaiLatihan();
+    }
+  }, 1000);
+}
+
+function stopAllTimers() {
+  clearInterval(state.timerInterval);
+  clearInterval(state.totalTimerInterval);
+  state.timerInterval = null;
+  state.totalTimerInterval = null;
+}
+
+// ════════════════════════════════════════════
+//  NOMOR GRID (SIMULASI)
+// ════════════════════════════════════════════
+function buildNomorGrid() {
+  const grid = document.getElementById('nomor-grid');
+  grid.innerHTML = '';
+  state.soalList.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nomor-btn';
+    btn.textContent = i+1;
+    btn.onclick = () => { state.current = i; renderSoal(); window.scrollTo(0,0); };
+    grid.appendChild(btn);
+  });
+  updateNomorGrid();
+}
+
+function updateNomorGrid() {
+  const buttons = document.querySelectorAll('.nomor-btn');
+  buttons.forEach((btn, i) => {
+    btn.className = 'nomor-btn';
+    if (i === state.current) btn.classList.add('current');
+    else if (state.jawaban[i] !== undefined) btn.classList.add('answered');
+  });
+}
+
+// ════════════════════════════════════════════
+//  SELESAI & HASIL
+// ════════════════════════════════════════════
+function selesaiLatihan() {
+  stopAllTimers();
+  const soalList = state.soalList;
+  let benar = 0, salah = 0, skip = 0;
+  const subtesData = {};
+
+  soalList.forEach((soal, i) => {
+    const subtes = soal.subtes;
+    if (!subtesData[subtes]) subtesData[subtes] = { benar:0, total:0 };
+    subtesData[subtes].total++;
+
+    const jwb = state.jawaban[i];
+    if (jwb === undefined) { skip++; }
+    else if (jwb === soal.jawaban) { benar++; subtesData[subtes].benar++; }
+    else { salah++; }
+  });
+
+  // Skor (dari 500)
+  const totalSoal = soalList.length;
+  const skor = Math.round((benar / totalSoal) * 1000);
+
+  // Update state stats
+  state.sessionStats.selesai++;
+  state.sessionStats.benar += benar;
+  if (state.sessionStats.bestSkor === null || skor > state.sessionStats.bestSkor) {
+    state.sessionStats.bestSkor = skor;
+  }
+
+  // Render hasil
+  document.getElementById('h-skor').textContent = skor;
+  document.getElementById('h-benar').textContent = benar;
+  document.getElementById('h-salah').textContent = salah;
+  document.getElementById('h-skip').textContent = skip;
+
+  // Kategori
+  let kat = '', katClass = '';
+  if (skor >= 850) { kat = '🌟 Sangat Baik — Siap Tes!'; katClass = 'cat-sangat-baik'; }
+  else if (skor >= 700) { kat = '👍 Baik — Perlu Pemantapan'; katClass = 'cat-baik'; }
+  else if (skor >= 550) { kat = '📖 Cukup — Fokus Subtes Lemah'; katClass = 'cat-cukup'; }
+  else if (skor >= 400) { kat = '⚠️ Kurang — Latihan Lebih Intensif'; katClass = 'cat-kurang'; }
+  else { kat = '🔁 Perlu Bimbingan — Ulangi dari Dasar'; katClass = 'cat-bimbingan'; }
+
+  const el = document.getElementById('h-kategori');
+  el.textContent = kat;
+  el.className = 'kategori-badge ' + katClass;
+
+  // Subtes breakdown
+  const subtesHasil = document.getElementById('subtes-hasil');
+  subtesHasil.innerHTML = '';
+  Object.entries(subtesData).forEach(([name, d]) => {
+    const pct = Math.round(d.benar/d.total*100);
+    subtesHasil.innerHTML += `
+      <div class="subtes-row">
+        <span class="name">${name}</span>
+        <div class="subtes-bar"><div class="subtes-bar-fill" style="width:${pct}%"></div></div>
+        <span class="score" style="color:${pct>=70?'var(--green)':pct>=50?'var(--yellow)':'var(--red)'}">${d.benar}/${d.total}</span>
+      </div>`;
+  });
+
+  showScreen('s-hasil');
+}
+
+function ulangLatihan() {
+  if (state.mode === 'simulasi') goSimulasi();
+  else showScreen('s-setup');
+}
+
+// ════════════════════════════════════════════
+//  REVIEW
+// ════════════════════════════════════════════
+let reviewFilter = 'semua';
+
+function showReview() {
+  reviewFilter = 'semua';
+  renderReview();
+  showScreen('s-review');
+}
+
+function filterReview(f) {
+  reviewFilter = f;
+  ['semua','salah','benar','skip'].forEach(x => {
+    const el = document.getElementById('rf-'+x);
+    if(el){ el.className = x===f ? 'btn btn-primary' : 'btn btn-outline'; el.style.padding='7px'; el.style.fontSize='12px'; }
+  });
+  renderReview();
+}
+
+function renderReview() {
+  const body = document.getElementById('review-body');
+  body.innerHTML = '';
+  const huruf = ['A','B','C','D','E'];
+
+  state.soalList.forEach((soal, i) => {
+    const jwb = state.jawaban[i];
+    const isBenar = jwb === soal.jawaban;
+    const isSkip = jwb === undefined;
+    const type = isSkip ? 'skip' : isBenar ? 'benar' : 'salah';
+    if (reviewFilter !== 'semua' && type !== reviewFilter) return;
+
+    const div = document.createElement('div');
+    div.className = `review-item ${type}`;
+    div.innerHTML = `
+      <div class="review-hdr" onclick="toggleReview(this)">
+        <span class="no">${i+1}</span>
+        <span class="soal-prev">${soal.soal.replace(/\[Bacaan[^\]]+\]\n/,'').slice(0,60)}…</span>
+        <span class="status">${isSkip?'⬜':isBenar?'✅':'❌'}</span>
+      </div>
+      <div class="review-detail">
+        <div class="soal-full">${soal.soal}</div>
+        ${soal.opsi.map((o,j)=>`
+          <div class="ans-line ${huruf[j]===soal.jawaban?'correct':huruf[j]===jwb&&jwb!==soal.jawaban?'salah':''}">
+            ${huruf[j]}. ${o} ${huruf[j]===soal.jawaban?'← Benar':''}${huruf[j]===jwb&&jwb!==soal.jawaban?' ← Jawaban Anda':''}
+          </div>`).join('')}
+        <div class="pemb-review">💡 ${soal.pembahasan}</div>
+      </div>`;
+    body.appendChild(div);
+  });
+
+  if (body.innerHTML === '') {
+    body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">Tidak ada soal dalam kategori ini.</div>';
+  }
+}
+
+function toggleReview(hdr) {
+  const detail = hdr.nextElementSibling;
+  detail.classList.toggle('open');
+}
+
+// ════════════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════════════
+function showPauseModal() {
+  document.getElementById('modal-pause').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal-pause').classList.remove('show');
+}
+function konfirmasiKeluar() {
+  closeModal();
+  stopAllTimers();
+  goHome();
+}
+
+// ════════════════════════════════════════════
+//  HOME STATS
+// ════════════════════════════════════════════
+function updateHomeStats() {
+  document.getElementById('stat-selesai').textContent = state.sessionStats.selesai;
+  document.getElementById('stat-benar').textContent = state.sessionStats.benar;
+  document.getElementById('stat-skor').textContent = state.sessionStats.bestSkor ?? '—';
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+updateTopikOptions();
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
